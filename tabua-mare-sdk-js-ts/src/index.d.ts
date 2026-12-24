@@ -28,6 +28,7 @@ export interface GeoLocation {
 
 export interface Harbor {
   id: string;
+  year?: number;
   harbor_name: string;
   state: string;
   timezone: string;
@@ -98,25 +99,29 @@ export class TabuaMareClient {
   /**
    * Lista os portos de um estado específico
    * @param state - Sigla do estado (ex: 'sp', 'rj', 'sc')
+   * @param year - Ano a partir de 2024 (padrão da API: ano atual)
    */
-  getHarborsByState(state: string): Promise<ApiResponse<HarborName[]>>;
+  getHarborsByState(state: string, year?: number): Promise<ApiResponse<HarborName[]>>;
 
   /**
    * Obtém informações detalhadas de um ou mais portos
    * @param ids - ID ou IDs dos portos (ex: 'pb01' ou ['pb01','pe01'])
+   * @param year - Ano a partir de 2024 (padrão da API: ano atual)
    */
-  getHarbors(ids: string | string[]): Promise<ApiResponse<Harbor[]>>;
+  getHarbors(ids: string | string[], year?: number): Promise<ApiResponse<Harbor[]>>;
 
   /**
    * Obtém a tábua de maré para um porto específico
    * @param harborId - ID do porto (ex: 'pb01')
    * @param month - Mês (1-12)
    * @param days - Dias no formato "[1,2,3]" ou array [1,2,3]
+   * @param year - Ano a partir de 2024 (padrão da API: ano atual)
    */
   getTabuaMare(
     harborId: string,
     month: number,
-    days: string | number[]
+    days: string | number[],
+    year?: number
   ): Promise<ApiResponse<TabuaMare[]>>;
 
   /**
@@ -125,22 +130,26 @@ export class TabuaMareClient {
    * @param month - Mês (1-12)
    * @param startDay - Dia inicial
    * @param endDay - Dia final
+   * @param year - Ano a partir de 2024 (padrão da API: ano atual)
    */
   getTabuaMareRange(
     harborId: string,
     month: number,
     startDay: number,
-    endDay: number
+    endDay: number,
+    year?: number
   ): Promise<ApiResponse<TabuaMare[]>>;
 
   /**
    * Obtém a tábua de maré para o mês completo
    * @param harborId - ID do porto (ex: 'pb01')
    * @param month - Mês (1-12)
+   * @param year - Ano a partir de 2024 (padrão da API: ano atual)
    */
   getTabuaMareMonth(
     harborId: string,
-    month: number
+    month: number,
+    year?: number
   ): Promise<ApiResponse<TabuaMare[]>>;
 
   /**
@@ -148,19 +157,22 @@ export class TabuaMareClient {
    * @param state - Sigla do estado (ex: 'pb', 'rj', 'sp')
    * @param lat - Latitude (-90 a 90)
    * @param lng - Longitude (-180 a 180)
+   * @param year - Ano a partir de 2024 (padrão da API: ano atual)
    */
   getNearestHarborByState(
     state: string,
     lat: number,
-    lng: number
+    lng: number,
+    year?: number
   ): Promise<ApiResponse<NearestHarbor[]>>;
 
   /**
    * Obtém o porto mais próximo de uma coordenada (sem restringir por estado)
    * @param lat - Latitude (-90 a 90)
    * @param lng - Longitude (-180 a 180)
+   * @param year - Ano a partir de 2024 (padrão da API: ano atual)
    */
-  getNearestHarbor(lat: number, lng: number): Promise<ApiResponse<NearestHarbor[]>>;
+  getNearestHarbor(lat: number, lng: number, year?: number): Promise<ApiResponse<NearestHarbor[]>>;
 
   /**
    * Obtém a tábua de maré do porto mais próximo das coordenadas, dentro de um estado
@@ -169,13 +181,15 @@ export class TabuaMareClient {
    * @param state - Sigla do estado (ex: 'pb', 'rj', 'sp')
    * @param month - Mês (1-12)
    * @param days - Dias no formato "[1,2,3]" ou array [1,2,3]
+   * @param year - Ano a partir de 2024 (padrão da API: ano atual)
    */
   getGeoTabuaMare(
     lat: number,
     lng: number,
     state: string,
     month: number,
-    days: string | number[]
+    days: string | number[],
+    year?: number
   ): Promise<ApiResponse<TabuaMare[]>>;
 
   /**

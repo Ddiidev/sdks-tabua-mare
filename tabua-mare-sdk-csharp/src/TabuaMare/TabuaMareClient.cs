@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 
 namespace TabuaMare;
@@ -76,13 +77,21 @@ public sealed class TabuaMareClient : IDisposable
 
     /// <summary>Lista os portos de um estado (formato resumido).</summary>
     /// <param name="state">Sigla do estado (ex: <c>"pb"</c>).</param>
+    public Task<IReadOnlyList<HarborName>> GetHarborsByStateAsync(
+        string state,
+        CancellationToken cancellationToken = default)
+        => GetHarborsByStateAsync(state, null, cancellationToken);
+
+    /// <summary>Permite selecionar o ano dos dados. Use um ano a partir de 2024 ou <c>null</c> para o ano atual.</summary>
+    [OverloadResolutionPriority(-1)]
     public async Task<IReadOnlyList<HarborName>> GetHarborsByStateAsync(
         string state,
+        int? year,
         CancellationToken cancellationToken = default)
     {
         ValidateNotEmpty(state, nameof(state));
         var resp = await GetAsync<ApiResponse<List<HarborName>>>(
-            $"/harbor_names/{Uri.EscapeDataString(state)}", cancellationToken).ConfigureAwait(false);
+            WithYear($"/harbor_names/{Uri.EscapeDataString(state)}", year), cancellationToken).ConfigureAwait(false);
         return resp.Data ?? [];
     }
 
@@ -92,30 +101,45 @@ public sealed class TabuaMareClient : IDisposable
 
     /// <summary>Obtém detalhes de um ou mais portos por ID.</summary>
     /// <param name="ids">Um ou mais IDs (ex: <c>"pb01"</c>, <c>"pe01"</c>).</param>
+    public Task<IReadOnlyList<Harbor>> GetHarborsAsync(
+        IEnumerable<string> ids,
+        CancellationToken cancellationToken = default)
+        => GetHarborsAsync(ids, null, cancellationToken);
+
+    /// <summary>Permite selecionar o ano dos dados. Use um ano a partir de 2024 ou <c>null</c> para o ano atual.</summary>
+    [OverloadResolutionPriority(-1)]
     public async Task<IReadOnlyList<Harbor>> GetHarborsAsync(
         IEnumerable<string> ids,
+        int? year,
         CancellationToken cancellationToken = default)
     {
         var list = ids.ToList();
         if (list.Count == 0)
             throw new TabuaMareValidationException(nameof(ids), "At least one harbor ID is required.");
 
-        var path = list.Count == 1
-            ? $"/harbors/{Uri.EscapeDataString(list[0])}"
-            : $"/harbors/{Uri.EscapeDataString("[" + string.Join(",", list) + "]")}";
+        var idsParam = Uri.EscapeDataString("[" + string.Join(",", list) + "]");
+        var path = $"/harbors/{idsParam}";
 
         var resp = await GetAsync<ApiResponse<List<Harbor>>>(
-            path, cancellationToken).ConfigureAwait(false);
+            WithYear(path, year), cancellationToken).ConfigureAwait(false);
         return resp.Data ?? [];
     }
 
     /// <summary>Obtém detalhes de um único porto.</summary>
+    public Task<Harbor> GetHarborAsync(
+        string id,
+        CancellationToken cancellationToken = default)
+        => GetHarborAsync(id, null, cancellationToken);
+
+    /// <summary>Permite selecionar o ano dos dados. Use um ano a partir de 2024 ou <c>null</c> para o ano atual.</summary>
+    [OverloadResolutionPriority(-1)]
     public async Task<Harbor> GetHarborAsync(
         string id,
+        int? year,
         CancellationToken cancellationToken = default)
     {
         ValidateNotEmpty(id, nameof(id));
-        var harbors = await GetHarborsAsync([id], cancellationToken).ConfigureAwait(false);
+        var harbors = await GetHarborsAsync([id], year, cancellationToken).ConfigureAwait(false);
         return harbors.FirstOrDefault()
             ?? throw new TabuaMareApiException(404, 0, $"Harbor '{id}' not found.");
     }
@@ -128,10 +152,20 @@ public sealed class TabuaMareClient : IDisposable
     /// <param name="harborId">ID do porto (ex: <c>"pb01"</c>).</param>
     /// <param name="month">Mês (1–12).</param>
     /// <param name="days">Dias do mês desejados.</param>
+    public Task<IReadOnlyList<TideTable>> GetTideTableAsync(
+        string harborId,
+        int month,
+        IEnumerable<int> days,
+        CancellationToken cancellationToken = default)
+        => GetTideTableAsync(harborId, month, days, null, cancellationToken);
+
+    /// <summary>Permite selecionar o ano dos dados. Use um ano a partir de 2024 ou <c>null</c> para o ano atual.</summary>
+    [OverloadResolutionPriority(-1)]
     public async Task<IReadOnlyList<TideTable>> GetTideTableAsync(
         string harborId,
         int month,
         IEnumerable<int> days,
+        int? year,
         CancellationToken cancellationToken = default)
     {
         ValidateNotEmpty(harborId, nameof(harborId));
@@ -140,26 +174,36 @@ public sealed class TabuaMareClient : IDisposable
         if (dayList.Count == 0)
             throw new TabuaMareValidationException(nameof(days), "At least one day is required.");
 
-        var daysParam = string.Join(",", dayList);
+        var daysParam = Uri.EscapeDataString("[" + string.Join(",", dayList) + "]");
         var path = $"/tabua-mare/{Uri.EscapeDataString(harborId)}/{month}/{daysParam}";
 
         var resp = await GetAsync<ApiResponse<List<TideTable>>>(
-            path, cancellationToken).ConfigureAwait(false);
+            WithYear(path, year), cancellationToken).ConfigureAwait(false);
         return resp.Data ?? [];
     }
 
     /// <summary>Obtém a tábua de marés de um porto para um mês completo.</summary>
+    public Task<IReadOnlyList<TideTable>> GetTideTableForMonthAsync(
+        string harborId,
+        int month,
+        CancellationToken cancellationToken = default)
+        => GetTideTableForMonthAsync(harborId, month, null, cancellationToken);
+
+    /// <summary>Permite selecionar o ano dos dados. Use um ano a partir de 2024 ou <c>null</c> para o ano atual.</summary>
+    [OverloadResolutionPriority(-1)]
     public async Task<IReadOnlyList<TideTable>> GetTideTableForMonthAsync(
         string harborId,
         int month,
+        int? year,
         CancellationToken cancellationToken = default)
     {
         ValidateNotEmpty(harborId, nameof(harborId));
         ValidateMonth(month);
 
-        var path = $"/tabua-mare/{Uri.EscapeDataString(harborId)}/{month}";
+        var daysParam = Uri.EscapeDataString("[1-31]");
+        var path = $"/tabua-mare/{Uri.EscapeDataString(harborId)}/{month}/{daysParam}";
         var resp = await GetAsync<ApiResponse<List<TideTable>>>(
-            path, cancellationToken).ConfigureAwait(false);
+            WithYear(path, year), cancellationToken).ConfigureAwait(false);
         return resp.Data ?? [];
     }
 
@@ -170,16 +214,25 @@ public sealed class TabuaMareClient : IDisposable
     /// <summary>Obtém o porto mais próximo de uma coordenada geográfica.</summary>
     /// <param name="lat">Latitude (-90 a 90).</param>
     /// <param name="lng">Longitude (-180 a 180).</param>
+    public Task<Harbor> GetNearestHarborAsync(
+        double lat,
+        double lng,
+        CancellationToken cancellationToken = default)
+        => GetNearestHarborAsync(lat, lng, null, cancellationToken);
+
+    /// <summary>Permite selecionar o ano dos dados. Use um ano a partir de 2024 ou <c>null</c> para o ano atual.</summary>
+    [OverloadResolutionPriority(-1)]
     public async Task<Harbor> GetNearestHarborAsync(
         double lat,
         double lng,
+        int? year,
         CancellationToken cancellationToken = default)
     {
         ValidateCoordinates(lat, lng);
         var coord = FormatCoord(lat, lng);
-        var path = $"/nearest-harbor/{Uri.EscapeDataString(coord)}";
+        var path = $"/nearest-harbor-independent-state/{Uri.EscapeDataString(coord)}";
         var resp = await GetAsync<ApiResponse<List<Harbor>>>(
-            path, cancellationToken).ConfigureAwait(false);
+            WithYear(path, year), cancellationToken).ConfigureAwait(false);
         return resp.Data?.FirstOrDefault()
             ?? throw new TabuaMareApiException(404, 0, "No nearest harbor found.");
     }
@@ -188,18 +241,28 @@ public sealed class TabuaMareClient : IDisposable
     /// <param name="state">Sigla do estado (ex: <c>"pb"</c>).</param>
     /// <param name="lat">Latitude (-90 a 90).</param>
     /// <param name="lng">Longitude (-180 a 180).</param>
+    public Task<Harbor> GetNearestHarborByStateAsync(
+        string state,
+        double lat,
+        double lng,
+        CancellationToken cancellationToken = default)
+        => GetNearestHarborByStateAsync(state, lat, lng, null, cancellationToken);
+
+    /// <summary>Permite selecionar o ano dos dados. Use um ano a partir de 2024 ou <c>null</c> para o ano atual.</summary>
+    [OverloadResolutionPriority(-1)]
     public async Task<Harbor> GetNearestHarborByStateAsync(
         string state,
         double lat,
         double lng,
+        int? year,
         CancellationToken cancellationToken = default)
     {
         ValidateNotEmpty(state, nameof(state));
         ValidateCoordinates(lat, lng);
         var coord = FormatCoord(lat, lng);
-        var path = $"/nearest-harbor/{Uri.EscapeDataString(state)}/{Uri.EscapeDataString(coord)}";
+        var path = $"/nearested-harbor/{Uri.EscapeDataString(state)}/{Uri.EscapeDataString(coord)}";
         var resp = await GetAsync<ApiResponse<List<Harbor>>>(
-            path, cancellationToken).ConfigureAwait(false);
+            WithYear(path, year), cancellationToken).ConfigureAwait(false);
         return resp.Data?.FirstOrDefault()
             ?? throw new TabuaMareApiException(404, 0, "No nearest harbor found.");
     }
@@ -216,12 +279,24 @@ public sealed class TabuaMareClient : IDisposable
     /// <param name="state">Sigla do estado.</param>
     /// <param name="month">Mês (1–12).</param>
     /// <param name="days">Dias desejados.</param>
+    public Task<IReadOnlyList<TideTable>> GetGeoTideTableAsync(
+        double lat,
+        double lng,
+        string state,
+        int month,
+        IEnumerable<int> days,
+        CancellationToken cancellationToken = default)
+        => GetGeoTideTableAsync(lat, lng, state, month, days, null, cancellationToken);
+
+    /// <summary>Permite selecionar o ano dos dados. Use um ano a partir de 2024 ou <c>null</c> para o ano atual.</summary>
+    [OverloadResolutionPriority(-1)]
     public async Task<IReadOnlyList<TideTable>> GetGeoTideTableAsync(
         double lat,
         double lng,
         string state,
         int month,
         IEnumerable<int> days,
+        int? year,
         CancellationToken cancellationToken = default)
     {
         ValidateCoordinates(lat, lng);
@@ -232,11 +307,11 @@ public sealed class TabuaMareClient : IDisposable
             throw new TabuaMareValidationException(nameof(days), "At least one day is required.");
 
         var coord = FormatCoord(lat, lng);
-        var daysParam = string.Join(",", dayList);
+        var daysParam = Uri.EscapeDataString("[" + string.Join(",", dayList) + "]");
         var path = $"/geo-tabua-mare/{Uri.EscapeDataString(coord)}/{Uri.EscapeDataString(state)}/{month}/{daysParam}";
 
         var resp = await GetAsync<ApiResponse<List<TideTable>>>(
-            path, cancellationToken).ConfigureAwait(false);
+            WithYear(path, year), cancellationToken).ConfigureAwait(false);
         return resp.Data ?? [];
     }
 
@@ -263,6 +338,17 @@ public sealed class TabuaMareClient : IDisposable
     // -------------------------------------------------------------------------
     // Core HTTP
     // -------------------------------------------------------------------------
+
+    private static string WithYear(string path, int? year)
+    {
+        if (year is null)
+            return path;
+
+        if (year < 2024)
+            throw new TabuaMareValidationException(nameof(year), "Year must be at least 2024.");
+
+        return path + "?year=" + year.Value.ToString(CultureInfo.InvariantCulture);
+    }
 
     private async Task<T> GetAsync<T>(string path, CancellationToken ct)
     {

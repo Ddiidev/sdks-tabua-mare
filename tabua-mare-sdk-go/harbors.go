@@ -16,7 +16,7 @@ func (c *Client) GetHarborNames(ctx context.Context, state string) ([]HarborName
 	state = strings.ToLower(state)
 	path := fmt.Sprintf("/harbor_names/%s", state)
 
-	body, err := c.doRequest(ctx, "GET", path)
+	body, err := c.doYearRequest(ctx, path)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func (c *Client) GetHarbors(ctx context.Context, ids ...string) ([]Harbor, error
 
 	path := fmt.Sprintf("/harbors/[%s]", strings.Join(ids, ","))
 
-	body, err := c.doRequest(ctx, "GET", path)
+	body, err := c.doYearRequest(ctx, path)
 	if err != nil {
 		return nil, err
 	}

@@ -37,7 +37,7 @@ func (c *Client) GetGeoTideTable(ctx context.Context, lat, lng float64, state st
 		url.PathEscape(dayRange.String()),
 	)
 
-	body, err := c.doRequest(ctx, "GET", path)
+	body, err := c.doYearRequest(ctx, path)
 	if err != nil {
 		return nil, err
 	}

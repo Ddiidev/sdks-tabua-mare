@@ -80,7 +80,7 @@ func (c *Client) GetTideTable(ctx context.Context, harborID string, month int, d
 
 	path := fmt.Sprintf("/tabua-mare/%s/%d/%s", harborID, month, url.PathEscape(dayRange.String()))
 
-	body, err := c.doRequest(ctx, "GET", path)
+	body, err := c.doYearRequest(ctx, path)
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +114,7 @@ func (c *Client) GetTideTableForMonth(ctx context.Context, harborID string, mont
 
 	path := fmt.Sprintf("/tabua-mare/%s/%d/%s", harborID, month, url.PathEscape(dayRange.String()))
 
-	body, err := c.doRequest(ctx, "GET", path)
+	body, err := c.doYearRequest(ctx, path)
 	if err != nil {
 		return nil, err
 	}

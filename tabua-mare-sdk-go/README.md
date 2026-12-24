@@ -96,6 +96,16 @@ func main() {
 
 ## ✨ Funcionalidades
 
+Use `client.ForYear(2025)` para consultar portos e tábuas de maré em um ano
+específico. O método devolve uma cópia do cliente, com o mesmo transporte e
+autenticação. Use anos a partir de 2024. O cliente original deixa a API usar
+o ano atual.
+
+```go
+historical := client.ForYear(2025)
+tides, err := historical.GetTideTable(ctx, "pb01", 1, []int{1, 2, 3})
+```
+
 - ✅ Listagem de estados costeiros brasileiros
 - ✅ Consulta de portos por estado
 - ✅ Detalhes completos de portos (IDs string: `pb01`, `pe02`, ...)

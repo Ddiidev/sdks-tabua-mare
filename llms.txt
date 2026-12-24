@@ -83,6 +83,8 @@ curl --request GET \
 
 ### Harbors
 
+The six harbor and tide lookup endpoints accept an optional `year` query parameter (for example, `?year=2025`). Use an integer of 2024 or later. The API uses the current year when the parameter is omitted.
+
 #### ➤ List Harbors by State
 
 - **Endpoint:** `GET /harbor_names/{state}`

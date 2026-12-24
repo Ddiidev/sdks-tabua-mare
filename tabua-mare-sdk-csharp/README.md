@@ -36,6 +36,16 @@ O cliente envia a chave nos headers `Authorization: Bearer <api_key>` e `X-Api-K
 
 ## Exemplos
 
+As consultas de portos e tábuas de maré aceitam o argumento `year`, inclusive
+as buscas por coordenadas e as consultas de mês completo. Use um ano a partir
+de 2024. Quando omitido, a API usa o ano atual.
+
+```csharp
+await client.GetHarborsByStateAsync("pb", year: 2025);
+await client.GetTideTableAsync("pb01", 1, [1, 2, 3], year: 2025);
+await client.GetTideTableForMonthAsync("pb01", 1, year: 2025);
+```
+
 ### Listar estados e portos
 
 ```csharp

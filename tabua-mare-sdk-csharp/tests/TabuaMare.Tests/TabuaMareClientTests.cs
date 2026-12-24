@@ -158,7 +158,7 @@ public sealed class GetHarborsTests
 
         await client.GetHarborsAsync(["pb01"]);
 
-        Assert.Contains("/harbors/pb01", capturedPath);
+        Assert.Equal("/api/v2/harbors/[pb01]", Uri.UnescapeDataString(capturedPath!));
     }
 
     [Fact]
