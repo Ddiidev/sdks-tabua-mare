@@ -35,6 +35,7 @@ type GeoLocation struct {
 // Harbor representa informações detalhadas de um porto
 type Harbor struct {
 	ID          string        `json:"id"`
+	Year        int           `json:"year"`
 	HarborName  string        `json:"harbor_name"`
 	State       string        `json:"state"`
 	Timezone    string        `json:"timezone"`

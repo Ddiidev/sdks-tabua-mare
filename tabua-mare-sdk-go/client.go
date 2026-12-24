@@ -21,6 +21,7 @@ type Client struct {
 	baseURL    string
 	apiKey     string
 	httpClient *http.Client
+	year       *int
 }
 
 // ClientOption é uma função que configura o Client
@@ -68,6 +69,24 @@ func NewClient(opts ...ClientOption) *Client {
 	}
 
 	return client
+}
+
+// ForYear retorna uma cópia do cliente que consulta o ano indicado,
+// compartilhando a configuração HTTP. O ano deve ser 2024 ou posterior.
+func (c *Client) ForYear(year int) *Client {
+	client := *c
+	client.year = &year
+	return &client
+}
+
+func (c *Client) doYearRequest(ctx context.Context, path string) ([]byte, error) {
+	if c.year != nil {
+		if *c.year < 2024 {
+			return nil, &ValidationError{Field: "year", Message: "year must be at least 2024"}
+		}
+		path += "?year=" + strconv.Itoa(*c.year)
+	}
+	return c.doRequest(ctx, "GET", path)
 }
 
 // doRequest executa uma requisição HTTP

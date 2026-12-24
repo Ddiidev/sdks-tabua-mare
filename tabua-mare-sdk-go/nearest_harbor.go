@@ -51,7 +51,7 @@ func (c *Client) GetNearestHarborByState(ctx context.Context, state string, lat,
 
 // requestNearestHarbor executa a requisição e extrai o porto da resposta
 func (c *Client) requestNearestHarbor(ctx context.Context, path string) (*Harbor, error) {
-	body, err := c.doRequest(ctx, "GET", path)
+	body, err := c.doYearRequest(ctx, path)
 	if err != nil {
 		return nil, err
 	}
