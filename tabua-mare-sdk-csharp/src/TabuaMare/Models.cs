@@ -69,6 +69,10 @@ public sealed class Harbor
     [JsonPropertyName("id")]
     public string Id { get; init; } = string.Empty;
 
+    /// <summary>Ano dos dados do porto.</summary>
+    [JsonPropertyName("year")]
+    public int Year { get; init; }
+
     [JsonPropertyName("harbor_name")]
     public string Name { get; init; } = string.Empty;
 
