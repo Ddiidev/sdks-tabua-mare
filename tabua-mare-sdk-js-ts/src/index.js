@@ -125,7 +125,13 @@ class TabuaMareClient {
   /**
    * Executa uma requisição GET autenticada (quando aplicável)
    */
-  async request(path) {
+  async request(path, year) {
+    if (year !== undefined) {
+      if (!Number.isInteger(year) || year < 2024) {
+        throw new Error('year deve ser um ano inteiro a partir de 2024');
+      }
+      path += '?year=' + encodeURIComponent(year);
+    }
     return this.http.get(`${this.baseUrl}${path}`, this.authHeaders());
   }
 
@@ -140,27 +146,29 @@ class TabuaMareClient {
   /**
    * Lista os portos de um estado específico
    * @param {string} state - Sigla do estado (ex: 'sp', 'rj', 'sc')
+   * @param {number} [year] - Ano a partir de 2024 (padrão da API: ano atual)
    * @returns {Promise<{data: Array, total: number}>}
    */
-  async getHarborsByState(state) {
+  async getHarborsByState(state, year) {
     if (!state || typeof state !== 'string') {
       throw new Error('Estado inválido');
     }
-    return this.request(`/harbor_names/${state.toLowerCase()}`);
+    return this.request(`/harbor_names/${state.toLowerCase()}`, year);
   }
 
   /**
    * Obtém informações detalhadas de um ou mais portos
    * @param {string|string[]} ids - ID ou IDs dos portos (ex: 'pb01' ou ['pb01','pe01'])
+   * @param {number} [year] - Ano a partir de 2024 (padrão da API: ano atual)
    * @returns {Promise<{data: Array, total: number}>}
    */
-  async getHarbors(ids) {
+  async getHarbors(ids, year) {
     if (!ids || (Array.isArray(ids) && ids.length === 0)) {
       throw new Error('Informe pelo menos um ID de porto');
     }
 
     const idsStr = Array.isArray(ids) ? ids.join(',') : String(ids);
-    return this.request(`/harbors/[${idsStr}]`);
+    return this.request(`/harbors/[${idsStr}]`, year);
   }
 
   /**
@@ -168,15 +176,16 @@ class TabuaMareClient {
    * @param {string} harborId - ID do porto (ex: 'pb01')
    * @param {number} month - Mês (1-12)
    * @param {string|number[]} days - Dias no formato "[1,2,3]" ou array [1,2,3]
+   * @param {number} [year] - Ano a partir de 2024 (padrão da API: ano atual)
    * @returns {Promise<{data: Array, total: number}>}
    */
-  async getTabuaMare(harborId, month, days) {
+  async getTabuaMare(harborId, month, days, year) {
     if (!harborId || !month) {
       throw new Error('harborId e month são obrigatórios');
     }
 
     const encodedDays = encodeURIComponent(formatDays(days));
-    return this.request(`/tabua-mare/${harborId}/${month}/${encodedDays}`);
+    return this.request(`/tabua-mare/${harborId}/${month}/${encodedDays}`, year);
   }
 
   /**
@@ -185,20 +194,22 @@ class TabuaMareClient {
    * @param {number} month - Mês (1-12)
    * @param {number} startDay - Dia inicial
    * @param {number} endDay - Dia final
+   * @param {number} [year] - Ano a partir de 2024 (padrão da API: ano atual)
    * @returns {Promise<{data: Array, total: number}>}
    */
-  async getTabuaMareRange(harborId, month, startDay, endDay) {
-    return this.getTabuaMare(harborId, month, `[${startDay}-${endDay}]`);
+  async getTabuaMareRange(harborId, month, startDay, endDay, year) {
+    return this.getTabuaMare(harborId, month, `[${startDay}-${endDay}]`, year);
   }
 
   /**
    * Obtém a tábua de maré para o mês completo
    * @param {string} harborId - ID do porto (ex: 'pb01')
    * @param {number} month - Mês (1-12)
+   * @param {number} [year] - Ano a partir de 2024 (padrão da API: ano atual)
    * @returns {Promise<{data: Array, total: number}>}
    */
-  async getTabuaMareMonth(harborId, month) {
-    return this.getTabuaMare(harborId, month, '[1-31]');
+  async getTabuaMareMonth(harborId, month, year) {
+    return this.getTabuaMare(harborId, month, '[1-31]', year);
   }
 
   /**
@@ -206,26 +217,28 @@ class TabuaMareClient {
    * @param {string} state - Sigla do estado (ex: 'pb', 'rj', 'sp')
    * @param {number} lat - Latitude (-90 a 90)
    * @param {number} lng - Longitude (-180 a 180)
+   * @param {number} [year] - Ano a partir de 2024 (padrão da API: ano atual)
    * @returns {Promise<{data: Array, total: number}>}
    */
-  async getNearestHarborByState(state, lat, lng) {
+  async getNearestHarborByState(state, lat, lng, year) {
     if (!state || typeof state !== 'string') {
       throw new Error('Estado inválido');
     }
 
     const latLng = validateLatLng(lat, lng);
-    return this.request(`/nearested-harbor/${state.toLowerCase()}/${latLng}`);
+    return this.request(`/nearested-harbor/${state.toLowerCase()}/${latLng}`, year);
   }
 
   /**
    * Obtém o porto mais próximo de uma coordenada (sem restringir por estado)
    * @param {number} lat - Latitude (-90 a 90)
    * @param {number} lng - Longitude (-180 a 180)
+   * @param {number} [year] - Ano a partir de 2024 (padrão da API: ano atual)
    * @returns {Promise<{data: Array, total: number}>}
    */
-  async getNearestHarbor(lat, lng) {
+  async getNearestHarbor(lat, lng, year) {
     const latLng = validateLatLng(lat, lng);
-    return this.request(`/nearest-harbor-independent-state/${latLng}`);
+    return this.request(`/nearest-harbor-independent-state/${latLng}`, year);
   }
 
   /**
@@ -235,9 +248,10 @@ class TabuaMareClient {
    * @param {string} state - Sigla do estado (ex: 'pb', 'rj', 'sp')
    * @param {number} month - Mês (1-12)
    * @param {string|number[]} days - Dias no formato "[1,2,3]" ou array [1,2,3]
+   * @param {number} [year] - Ano a partir de 2024 (padrão da API: ano atual)
    * @returns {Promise<{data: Array, total: number}>}
    */
-  async getGeoTabuaMare(lat, lng, state, month, days) {
+  async getGeoTabuaMare(lat, lng, state, month, days, year) {
     if (!state || typeof state !== 'string') {
       throw new Error('Estado inválido');
     }
@@ -248,7 +262,7 @@ class TabuaMareClient {
 
     const latLng = validateLatLng(lat, lng);
     const encodedDays = encodeURIComponent(formatDays(days));
-    return this.request(`/geo-tabua-mare/${latLng}/${state.toLowerCase()}/${month}/${encodedDays}`);
+    return this.request(`/geo-tabua-mare/${latLng}/${state.toLowerCase()}/${month}/${encodedDays}`, year);
   }
 
   /**

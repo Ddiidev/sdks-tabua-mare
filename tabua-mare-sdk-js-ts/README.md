@@ -89,6 +89,16 @@ Ou copie o arquivo `src/index.js` diretamente para seu projeto.
 
 ## Uso
 
+As consultas de portos e tábuas de maré aceitam `year` como último argumento
+opcional, inclusive as consultas por coordenadas, intervalo e mês completo.
+Use um ano inteiro a partir de 2024. Quando omitido, a API usa o ano atual.
+
+```typescript
+await client.getHarborsByState('pb', 2025);
+await client.getTabuaMare('pb01', 1, [1, 2, 3], 2025);
+await client.getTabuaMareMonth('pb01', 1, 2025);
+```
+
 ### Node.js (ES Modules - Recomendado)
 
 ```javascript
