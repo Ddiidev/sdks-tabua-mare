@@ -20,6 +20,7 @@
   ],
   "scripts": {
     "test": "node test/year.test.js && node test/unit.test.js",
+    "test:integration": "node test/integration.test.js",
     "test:example": "node test/example.js",
     "test:esm": "node test/example-esm.js",
     "prepublishOnly": "npm test"

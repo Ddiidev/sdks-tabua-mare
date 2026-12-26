@@ -246,3 +246,18 @@ import { TabuaMareClient } from 'tabua-mare-sdk';
   }
 })()
 ```
+
+## Consultar um ano específico
+
+O parâmetro opcional year permite consultar previsões de anos a partir de 2024. Sem ele, a API usa o ano atual.
+
+~~~js
+const previsoes = await client.getTabuaMare('pb01', 1, [1, 2], 2027);
+~~~
+
+## Testes
+
+- `npm test`: testes determinísticos do SDK, sem acesso à API pública.
+- `npm run test:integration`: testes opcionais contra a API pública; podem falhar por indisponibilidade ou limite de requisições (HTTP 429).
+
+O pipeline de publicação e o `prepublishOnly` executam apenas os testes determinísticos.
