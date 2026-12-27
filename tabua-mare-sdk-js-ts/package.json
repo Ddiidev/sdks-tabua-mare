@@ -42,10 +42,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Ddiidev/tabua_mare_api"
+    "url": "git+https://github.com/Ddiidev/sdks-tabua-mare.git",
+    "directory": "tabua-mare-sdk-js-ts"
   },
   "bugs": {
-    "url": "https://github.com/Ddiidev/tabua_mare_api/issues"
+    "url": "https://github.com/Ddiidev/sdks-tabua-mare/issues"
   },
   "homepage": "https://tabuamare.api.br",
   "engines": {
